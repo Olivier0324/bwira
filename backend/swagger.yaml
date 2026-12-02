@@ -1,0 +1,314 @@
+openapi: 3.0.0
+info:
+  title: Bwira Real-Time Chat & Social API
+  version: 1.0.0
+  description: Complete REST API and Socket.io documentation for the Bwira MERN backend.
+servers:
+  - url: http://localhost:5000/api
+    description: Local Development Server
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+security:
+  - bearerAuth: []
+
+paths:
+  /auth/register:
+    post:
+      tags: [Authentication]
+      summary: Register a new user
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, email, password]
+              properties:
+                username:
+                  type: string
+                  example: Cedric
+                email:
+                  type: string
+                  example: cedric@bwira.com
+                password:
+                  type: string
+                  example: securepassword123
+      responses:
+        '201':
+          description: User registered successfully
+
+  /auth/login:
+    post:
+      tags: [Authentication]
+      summary: Login user and get JWT token
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  example: cedric@bwira.com
+                password:
+                  type: string
+                  example: securepassword123
+      responses:
+        '200':
+          description: Authentication successful
+
+  /user:
+    get:
+      tags: [Users]
+      summary: Search users by username or email
+      parameters:
+        - in: query
+          name: search
+          schema:
+            type: string
+          description: Keyword to filter users
+      responses:
+        '200':
+          description: List of matching users
+
+  /chat:
+    post:
+      tags: [Chats]
+      summary: Access or create a 1-on-1 chat
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [userId]
+              properties:
+                userId:
+                  type: string
+                  example: 658f12a3b4c5d6e7f8a9b0c2
+      responses:
+        '200':
+          description: Chat object returned
+    get:
+      tags: [Chats]
+      summary: Fetch all chats for logged-in user
+      responses:
+        '200':
+          description: List of user chats
+
+  /chat/group:
+    post:
+      tags: [Chats]
+      summary: Create a new group chat
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, users]
+              properties:
+                name:
+                  type: string
+                  example: Bwira Developers
+                users:
+                  type: string
+                  example: '["658f12a3b4c5d6e7f8a9b0c2", "658f12a3b4c5d6e7f8a9b0c3"]'
+      responses:
+        '200':
+          description: Group chat created
+
+  /chat/rename:
+    put:
+      tags: [Chats]
+      summary: Rename an existing group chat
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [chatId, chatName]
+              properties:
+                chatId:
+                  type: string
+                chatName:
+                  type: string
+      responses:
+        '200':
+          description: Group renamed
+
+  /chat/groupadd:
+    put:
+      tags: [Chats]
+      summary: Add a user to a group chat
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [chatId, userId]
+              properties:
+                chatId:
+                  type: string
+                userId:
+                  type: string
+      responses:
+        '200':
+          description: User added to group
+
+  /chat/groupremove:
+    put:
+      tags: [Chats]
+      summary: Remove a user from a group chat
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [chatId, userId]
+              properties:
+                chatId:
+                  type: string
+                userId:
+                  type: string
+      responses:
+        '200':
+          description: User removed from group
+
+  /message/{chatId}:
+    get:
+      tags: [Messages]
+      summary: Fetch all messages in a chat room
+      parameters:
+        - in: path
+          name: chatId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Array of messages
+
+  /upload:
+    post:
+      tags: [Media & Uploads]
+      summary: Upload voice note, image, or document
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: File uploaded and public URL returned
+
+  /posts:
+    post:
+      tags: [Social Feed]
+      summary: Create a new social post
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [content]
+              properties:
+                content:
+                  type: string
+                  example: Hello Bwira community!
+                mediaUrl:
+                  type: string
+                  example: http://localhost:5000/uploads/file-12345.png
+      responses:
+        '201':
+          description: Post created
+    get:
+      tags: [Social Feed]
+      summary: Get all posts in feed
+      responses:
+        '200':
+          description: List of posts
+
+  /posts/{id}/like:
+    put:
+      tags: [Social Feed]
+      summary: Toggle like on a post
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Updated likes array
+
+  /posts/{id}/comment:
+    post:
+      tags: [Social Feed]
+      summary: Add a comment to a post
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text]
+              properties:
+                text:
+                  type: string
+                  example: Great post!
+      responses:
+        '200':
+          description: Updated comments list
+
+  /status:
+    post:
+      tags: [Statuses (24h Stories)]
+      summary: Create a 24-hour expiring status
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [mediaUrl]
+              properties:
+                mediaUrl:
+                  type: string
+                caption:
+                  type: string
+      responses:
+        '201':
+          description: Status created
+    get:
+      tags: [Statuses (24h Stories)]
+      summary: Get all active statuses
+      responses:
+        '200':
+          description: List of active statuses
