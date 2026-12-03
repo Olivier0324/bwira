@@ -13,7 +13,7 @@ const messageSchema = new mongoose.Schema(
         },
         messageType: {
             type: String,
-            enum: ["text", "voice"], // Restricts values to either text or voice note
+            enum: ["text", "voice","image","file"], // Restricts values to either text or voice note
             default: "text",
         },
         chat: {

@@ -1,0 +1,22 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bwira-bg: #F9F8F6;
+  --color-bwira-surface: #FFFFFF;
+  --color-bwira-primary: #D97706;
+  --color-bwira-primaryHover: #B45309;
+  --color-bwira-bubbleMe: #FEF3C7;
+  --color-bwira-bubbleOther: #F3F4F6;
+  --color-bwira-textMain: #1F2937;
+  --color-bwira-textMuted: #6B7280;
+  --color-bwira-border: #E5E7EB;
+  --color-bwira-online: #10B981;
+}
+
+body {
+  background-color: var(--color-bwira-bg);
+  color: var(--color-bwira-textMain);
+  font-family: system-ui, -apple-system, sans-serif;
+  margin: 0;
+  padding: 0;
+}

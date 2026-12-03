@@ -1,10 +1,10 @@
 import express from "express";
 import { protect } from "../middleware/authMiddleware.js";
-import { upload, uploadVoiceNote } from "../controllers/uploadController.js";
+import { upload, uploadFile } from "../controllers/uploadController.js";
 
 const router = express.Router();
 
-// 'audio' matches the form-field name expected from the frontend
-router.route("/").post(protect, upload.single("audio"), uploadVoiceNote);
+// Must match formData.append("file", ...) on the frontend
+router.post("/", protect, upload.single("file"), uploadFile);
 
 export default router;
